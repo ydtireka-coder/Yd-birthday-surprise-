@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>መልካም ልደት! 🎉</title>
+    <style>
+        /* Design tokens & 3D theme variables */
+        :root {
+            --bg-deep: #0f0524;
+            --bg-mid: #280b54;
+            --bg-dark: #070b18;
+            --gold: #fbbf24;
+            --gold-light: #fef08a;
+            --pink: #ec4899;
+            --violet: #8b5cf6;
+            --emerald: #10b981;
+            --border: rgba(255, 255, 255, 0.24);
+            --text-main: #fffbeb;
+            --text-soft: rgba(243, 232, 255, 0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "Noto Sans Ethiopic", "Nyala", "Abyssinica SIL", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at 20% 15%, var(--bg-mid), var(--bg-deep) 55%, var(--bg-dark));
+            color: var(--text-main);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 76px 14px 48px;
+            position: relative;
+            perspective: 1400px;
+        }
+
+        /* Full-screen celebratory confetti layer */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 80;
+        }
+
+        /* Background 3D floating spheres */
+        #orbs-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+            transform-style: preserve-3d;
+        }
+
+        .orb-3d {
+            position: absolute;
+            bottom: -140px;
+            border-radius: 50%;
+            opacity: 0.76;
+            animation: orbFloat3D linear infinite;
+            box-shadow:
+                inset -10px -10px 22px rgba(0, 0, 0, 0.45),
+                inset 8px 8px 18px rgba(255, 255, 255, 0.55),
+                0 14px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        @keyframes orbFloat3D {
+            0% { transform: translate3d(0, 0, -40px) rotate(0deg) scale(0.95); }
+            50% { transform: translate3d(18px, -55vh, 30px) rotate(180deg) scale(1.06); }
+            100% { transform: translate3d(-12px, -120vh, -20px) rotate(360deg) scale(0.95); }
+        }
+
+        /* Fixed top controls for confetti & audio toggle */
+        .top-bar {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            left: 12px;
+            z-index: 45;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .pill-btn {
+            pointer-events: auto;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            transition: transform 0.15s ease;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.93) translateY(2px);
+        }
+
+        /* 5-Page Stage & Navigation Bar (1/5 .. 5/5) */
+        .page-hud {
+            width: 100%;
+            max-width: 740px;
+            z-index: 20;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 10px 14px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+        }
+
+        .hud-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .page-counter-pill {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(236, 72, 153, 0.22));
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: var(--gold-light);
+            font-size: 13px;
+            font-weight: 900;
+            padding: 5px 13px;
+            border-radius: 999px;
+            letter-spacing: 0.3px;
+        }
+
+        .page-label-text {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-soft);
+        }
+
+        .page-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .page-dot-btn {
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e9d5ff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .page-dot-btn:active {
+            transform: scale(0.94);
+        }
+
+        .page-dot-btn.active {
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #0f172a;
+            border-color: #fef08a;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
+        }
+
+        .hud-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .nav-step-btn {
+            flex: 1;
+            max-width: 220px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06));
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.25);
+            transition: transform 0.12s ease, opacity 0.2s ease;
+        }
+
+        .nav-step-btn.next-accent {
+            background: linear-gradient(135deg, #ec4899, #7c3aed);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 0 #4c1d95, 0 8px 18px rgba(124, 58, 237, 0.4);
+        }
+
+        .nav-step-btn:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        .nav-step-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Screen & 3D Card Container */
+        .screen {
+            width: 100%;
+            max-width: 540px;
+            z-index: 10;
+            margin: auto;
+            perspective: 1200px;
+        }
+
+        .screen.wide {
+            max-width: 740px;
+        }
+
+        .screen-hidden {
+            display: none !important;
+        }
+
+        .screen-active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: screenEnter3D 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes screenEnter3D {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 22px, -60px) rotateX(8deg);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotateX(0deg);
+            }
+        }
+
+        .glass-card-3d {
+            width: 100%;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-top-color: rgba(255, 255, 255, 0.42);
+            border-left-color: rgba(255, 255, 255, 0.32);
+            border-radius: 30px;
+            padding: 26px 18px;
+            text-align: center;
+            box-shadow:
+                0 28px 56px rgba(0, 0, 0, 0.58),
+                0 0 0 1px rgba(251, 191, 36, 0.12),
+                inset 0 2px 12px rgba(255, 255, 255, 0.14);
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out;
+        }
+
+        @media (min-width: 640px) {
+            .glass-card-3d {
+                padding: 34px 30px;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(236, 72, 153, 0.18));
+            border: 1px solid rgba(251, 191, 36, 0.48);
+            color: var(--gold);
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            user-select: none;
+        }
+
+        /* Page 1/5: 3D Gift Box & Key Unlock */
+        .stage-3d-gift {
+            width: 170px;
+            height: 170px;
+            margin: 8px auto 22px;
+            perspective: 900px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .gift-floor-shadow {
+            position: absolute;
+            bottom: 4px;
+            width: 120px;
+            height: 24px;
+            background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.48), transparent 72%);
+            border-radius: 50%;
+            transform: rotateX(70deg);
+            animation: shadowPulse3D 3.6s infinite ease-in-out;
+        }
+
+        @keyframes shadowPulse3D {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(0.84); opacity: 0.5; }
+        }
+
+        .cube-3d {
+            width: 106px;
+            height: 106px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spinGift3D 7s infinite linear;
+        }
+
+        .cube-3d.unlocked {
+            animation: unlockSpin3D 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes spinGift3D {
+            0% { transform: translateY(0px) rotateX(-18deg) rotateY(0deg); }
+            25% { transform: translateY(-9px) rotateX(-14deg) rotateY(90deg); }
+            50% { transform: translateY(0px) rotateX(-18deg) rotateY(180deg); }
+            75% { transform: translateY(-9px) rotateX(-14deg) rotateY(270deg); }
+            100% { transform: translateY(0px) rotateX(-18deg) rotateY(360deg); }
+        }
+
+        @keyframes unlockSpin3D {
+            0% { transform: translateY(0px) rotateX(-18deg) rotateY(0deg) scale(1); }
+            50% { transform: translateY(-18px) rotateX(-24deg) rotateY(180deg) scale(1.12); }
+            100% { transform: translateY(-6px) rotateX(-14deg) rotateY(360deg) scale(1.04); }
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 106px;
+            height: 106px;
+            background: linear-gradient(145deg, #f43f5e, #be185d);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .cube-face::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 22px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+        }
+
+        .face-front  { transform: rotateY(0deg) translateZ(53px); }
+        .face-back   { transform: rotateY(180deg) translateZ(53px); }
+        .face-right  { transform: rotateY(90deg) translateZ(53px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(53px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(53px); background: #831843; }
+
+        .cube-lid {
+            position: absolute;
+            width: 116px;
+            height: 26px;
+            left: -5px;
+            top: -12px;
+            transform-style: preserve-3d;
+            transform-origin: center bottom;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .cube-3d.unlocked .cube-lid {
+            transform: translate3d(0, -28px, -16px) rotateX(-68deg);
+        }
+
+        .lid-side {
+            position: absolute;
+            width: 116px;
+            height: 26px;
+            background: linear-gradient(145deg, #fb7185, #db2777);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .lid-side::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 24px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #f59e0b, #fef08a, #f59e0b);
+        }
+
+        .lid-front { transform: rotateY(0deg) translateZ(58px); }
+        .lid-back  { transform: rotateY(180deg) translateZ(58px); }
+        .lid-right { transform: rotateY(90deg) translateZ(58px); }
+        .lid-left  { transform: rotateY(-90deg) translateZ(58px); }
+
+        .lid-top {
+            position: absolute;
+            width: 116px;
+            height: 116px;
+            background: linear-gradient(135deg, #f472b6, #e11d48);
+            transform: rotateX(90deg) translateZ(58px);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+        }
+
+        .lid-top::before, .lid-top::after {
+            content: "";
+            position: absolute;
+            background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+        }
+
+        .lid-top::before {
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 24px;
+            transform: translateX(-50%);
+        }
+
+        .lid-top::after {
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 24px;
+            transform: translateY(-50%);
+        }
+
+        .bow-3d {
+            position: absolute;
+            top: -32px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.8));
+        }
+
+        .heading-gradient {
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1.28;
+            background: linear-gradient(90deg, #fef08a, #fbbf24, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        @media (min-width: 640px) {
+            .heading-gradient { font-size: 38px; }
+        }
+
+        .sub-copy {
+            color: var(--text-soft);
+            font-size: 15px;
+            line-height: 1.68;
+            margin-bottom: 22px;
+            white-space: pre-line;
+        }
+
+        .unlock-status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+        }
+
+        .btn-3d-gold {
+            width: 100%;
+            max-width: 320px;
+            padding: 15px 24px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #fde047, #f59e0b, #ec4899);
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow:
+                0 6px 0 #9a3412,
+                0 16px 30px rgba(245, 158, 11, 0.45),
+                inset 0 2px 3px rgba(255, 255, 255, 0.65);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .btn-3d-gold:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #9a3412,
+                0 8px 16px rgba(245, 158, 11, 0.35);
+        }
+
+        /* Page 2/5: 3D Photo Puzzle */
+        .puzzle-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .step-chip {
+            background: rgba(236, 72, 153, 0.28);
+            border: 1px solid rgba(244, 114, 182, 0.45);
+            color: #fbcfe8;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .moves-counter {
+            color: var(--gold);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .puzzle-box-3d {
+            width: 100%;
+            max-width: 326px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto 22px;
+            background: linear-gradient(145deg, rgba(35, 14, 70, 0.95), rgba(14, 6, 30, 0.95));
+            padding: 10px;
+            border-radius: 22px;
+            border: 2px solid rgba(251, 191, 36, 0.55);
+            box-shadow:
+                0 10px 0 rgba(15, 5, 36, 0.9),
+                0 22px 40px rgba(0, 0, 0, 0.6),
+                inset 0 2px 6px rgba(255, 255, 255, 0.2);
+            perspective: 800px;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 7px;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .puzzle-tile {
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background-repeat: no-repeat;
+            box-shadow:
+                0 4px 0 rgba(0, 0, 0, 0.45),
+                0 8px 14px rgba(0, 0, 0, 0.35),
+                inset 0 2px 3px rgba(255, 255, 255, 0.4);
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .puzzle-tile.selected {
+            outline: 3px solid var(--gold);
+            transform: translateZ(18px) rotateX(8deg) scale(1.04);
+            z-index: 12;
+            box-shadow: 0 14px 24px rgba(251, 191, 36, 0.65);
+        }
+
+        .puzzle-tile.swapped {
+            animation: tileFlip3D 0.38s ease;
+        }
+
+        @keyframes tileFlip3D {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(90deg) scale(1.08); }
+            100% { transform: rotateY(0deg) scale(1); }
+        }
+
+        .tile-num {
+            position: absolute;
+            bottom: 4px;
+            right: 6px;
+            background: rgba(0, 0, 0, 0.62);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 6px;
+            pointer-events: none;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-3d-secondary {
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: var(--gold-light);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-3d-secondary:active {
+            transform: translateY(3px);
+        }
+
+        .btn-3d-violet {
+            padding: 12px 20px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #ec4899, #7c3aed);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #4c1d95, 0 10px 20px rgba(236, 72, 153, 0.38);
+        }
+
+        .btn-3d-violet:active {
+            transform: translateY(3px);
+        }
+
+        /* Page 3/5: 3D Cake & Blowable Candles */
+        .candle-hint {
+            font-size: 13px;
+            color: var(--gold-light);
+            font-weight: 800;
+            margin-bottom: 24px;
+            animation: hintBlink 1.5s infinite alternate;
+        }
+
+        @keyframes hintBlink {
+            from { opacity: 0.72; }
+            to { opacity: 1; }
+        }
+
+        .cake-stage-3d {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 8px 0 20px;
+            user-select: none;
+            perspective: 900px;
+        }
+
+        .candles-row-3d {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 32px;
+            z-index: 8;
+            margin-bottom: -10px;
+        }
+
+        .candle-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 4px 8px 0;
+        }
+
+        .candle-flame {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 24px;
+            background: radial-gradient(ellipse at bottom, #fff 0%, #fde047 45%, #f97316 85%, transparent 100%);
+            border-radius: 50% 50% 25% 25%;
+            box-shadow: 0 0 16px #f59e0b, 0 0 30px #ef4444;
+            animation: flameFlicker 0.34s infinite alternate;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .candle-flame.blown {
+            opacity: 0;
+            transform: translateX(-50%) scale(0);
+            animation: none;
+        }
+
+        @keyframes flameFlicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-3deg); }
+            100% { transform: translateX(-50%) scale(1.15, 0.9) rotate(3deg); }
+        }
+
+        .candle-smoke {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            background: rgba(241, 245, 249, 0.9);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .candle-smoke.rise {
+            animation: smokeRise 1.2s ease-out forwards;
+        }
+
+        @keyframes smokeRise {
+            0% { opacity: 0.95; transform: translate(-50%, 0) scale(0.5); }
+            100% { opacity: 0; transform: translate(-50%, -40px) scale(2.2); }
+        }
+
+        .candle-wick {
+            width: 2px;
+            height: 7px;
+            background: #1e293b;
+        }
+
+        .candle-body-3d {
+            width: 16px;
+            height: 48px;
+            border-radius: 6px 6px 3px 3px;
+            box-shadow: inset -4px 0 6px rgba(0, 0, 0, 0.35), inset 3px 0 4px rgba(255, 255, 255, 0.45);
+        }
+
+        .body-pink { background: linear-gradient(90deg, #f9a8d4, #ec4899, #9d174d); }
+        .body-gold { background: linear-gradient(90deg, #fde68a, #f59e0b, #b45309); height: 54px; }
+        .body-blue { background: linear-gradient(90deg, #bae6fd, #38bdf8, #0369a1); }
+
+        .cake-tier-top-3d {
+            width: 196px;
+            height: 54px;
+            background: linear-gradient(90deg, #be185d 0%, #f472b6 30%, #fb7185 65%, #9d174d 100%);
+            border-radius: 98px / 20px;
+            position: relative;
+            z-index: 5;
+            box-shadow:
+                0 8px 16px rgba(0, 0, 0, 0.35),
+                inset 0 12px 14px rgba(255, 228, 230, 0.55),
+                inset 0 -6px 10px rgba(131, 24, 67, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 8px 16px 0;
+            font-size: 14px;
+        }
+
+        .cake-tier-bottom-3d {
+            width: 248px;
+            height: 74px;
+            margin-top: -16px;
+            background: linear-gradient(90deg, #d97706 0%, #fef08a 28%, #fde68a 68%, #b45309 100%);
+            border-radius: 124px / 24px;
+            position: relative;
+            z-index: 3;
+            box-shadow:
+                0 14px 26px rgba(0, 0, 0, 0.48),
+                inset 0 14px 16px rgba(255, 255, 255, 0.7),
+                inset 0 -8px 14px rgba(146, 64, 14, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 12px;
+            color: #4c1d95;
+            font-weight: 900;
+            font-size: 16px;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .cake-plate-3d {
+            width: 288px;
+            height: 26px;
+            margin-top: -12px;
+            background: radial-gradient(ellipse at center, #ffffff 35%, #cbd5e1 85%, #94a3b8 100%);
+            border-radius: 144px / 13px;
+            z-index: 1;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+        }
+
+        .btn-relight {
+            margin-top: 12px;
+            background: none;
+            border: none;
+            color: var(--gold);
+            text-decoration: underline;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .message-box-3d {
+            background: linear-gradient(155deg, rgba(30, 12, 62, 0.8), rgba(14, 6, 32, 0.82));
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            border-radius: 22px;
+            padding: 20px 16px;
+            margin: 16px 0 22px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 2px rgba(255, 255, 255, 0.16);
+        }
+
+        .card-title {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #fde047, #fef08a, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        @media (min-width: 640px) {
+            .card-title { font-size: 32px; }
+        }
+
+        .card-message {
+            color: var(--text-main);
+            font-size: 15px;
+            line-height: 1.75;
+            white-space: pre-line;
+        }
+
+        /* Page 4/5: 3-Song Music Lounge */
+        .playlist-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 14px 0 20px;
+        }
+
+        .song-item-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 16px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32), 0 10px 20px rgba(0, 0, 0, 0.28);
+            transition: transform 0.14s ease, border-color 0.2s ease;
+        }
+
+        .song-item-btn:active {
+            transform: translateY(3px);
+        }
+
+        .song-item-btn.playing {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(236, 72, 153, 0.28));
+            border-color: var(--gold);
+            box-shadow: 0 5px 0 rgba(180, 83, 9, 0.55), 0 12px 24px rgba(251, 191, 36, 0.3);
+        }
+
+        .song-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .eq-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 16px;
+            width: 16px;
+            flex-shrink: 0;
+        }
+
+        .eq-bars span {
+            width: 3px;
+            height: 5px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+
+        .song-item-btn.playing .eq-bars span:nth-child(1) { animation: eqBounce 0.55s infinite alternate; }
+        .song-item-btn.playing .eq-bars span:nth-child(2) { animation: eqBounce 0.4s infinite alternate 0.15s; }
+        .song-item-btn.playing .eq-bars span:nth-child(3) { animation: eqBounce 0.65s infinite alternate 0.25s; }
+
+        @keyframes eqBounce {
+            from { height: 4px; }
+            to { height: 16px; }
+        }
+
+        .song-item-title {
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1.45;
+            color: #fffbeb;
+            word-break: break-word;
+        }
+
+        .song-item-badge {
+            flex-shrink: 0;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            background: rgba(255, 255, 255, 0.16);
+            color: var(--gold-light);
+        }
+
+        .song-item-btn.playing .song-item-badge {
+            background: var(--gold);
+            color: #0f172a;
+        }
+
+        /* Page 5/5: 3D Framed Photos with Captions ('ተጨማሪ ጽሑፍ ከፎቶ ጋር') */
+        .memories-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            margin: 14px 0 20px;
+            perspective: 1000px;
+        }
+
+        @media (min-width: 560px) {
+            .memories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .memory-card-3d {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-top-color: rgba(255, 255, 255, 0.48);
+            border-radius: 22px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow:
+                0 8px 0 rgba(15, 5, 36, 0.65),
+                0 18px 30px rgba(0, 0, 0, 0.42);
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease;
+        }
+
+        .memory-card-3d:hover {
+            transform: translateY(-4px) rotateX(4deg) rotateY(-3deg);
+        }
+
+        .memory-card-3d img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .memory-card-3d p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #fef3c7;
+            font-weight: 700;
+            white-space: pre-line;
+        }
+
+        /* Toast Banner */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: linear-gradient(135deg, #f59e0b, #ec4899);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            z-index: 120;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease, transform 0.24s ease;
+            text-align: center;
+            max-width: 92vw;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Creator-Only Customization Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 11, 26, 0.93);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-sheet {
+            background: linear-gradient(180deg, #2e1065, #0f172a);
+            border: 2px solid rgba(251, 191, 36, 0.55);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.78);
+        }
+
+        .modal-head {
+            padding: 15px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(88, 28, 135, 0.48);
+        }
+
+        .modal-head h2 {
+            font-size: 17px;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-align: left;
+        }
+
+        .owner-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .owner-card h3 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .owner-help {
+            font-size: 12px;
+            color: #e9d5ff;
+            line-height: 1.5;
+        }
+
+        .input-box, .textarea-box {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .input-box:focus, .textarea-box:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .file-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            background: #db2777;
+            color: #fff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .file-pill.audio {
+            background: #4f46e5;
+        }
+
+        .song-slot-box {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .song-slot-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #fde68a;
+        }
+
+        .song-slot-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .song-slot-meta {
+            font-size: 12px;
+            color: #c4b5fd;
+            word-break: break-word;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: #f3e8ff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 11px;
+            border-radius: 12px;
+            border: none;
+            background: var(--emerald);
+            color: #064e3b;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .draft-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .draft-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .draft-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .draft-item img {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .draft-item-tag {
+            font-size: 12px;
+            color: #e9d5ff;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .btn-del {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(244, 63, 94, 0.25);
+            color: #fda4af;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-foot {
+            padding: 14px 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(9, 11, 26, 0.95);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 540px) {
+            .modal-foot {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+
+        .btn-save {
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-export {
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #fbbf24, #f97316, #ec4899);
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .hidden-el {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+    <div id="orbs-layer" aria-hidden="true"></div>
+
+    <!-- Top Quick Controls -->
+    <div class="top-bar">
+        <button type="button" id="top-confetti-btn" class="pill-btn">
+            <span>🎉</span>
+            <span>ደስታ!</span>
+        </button>
+        <button type="button" id="top-music-btn" class="pill-btn">
+            <span id="top-music-icon">🔇</span>
+            <span id="top-music-text">ሙዚቃ</span>
+        </button>
+    </div>
+
+    <div id="toast-banner" class="toast">መልዕክት</div>
+
+    <!-- 5-Page Navigation & Indicator HUD (1/5 .. 5/5) -->
+    <nav id="page-hud" class="page-hud" aria-label="የገጽ አሰሳ 1/5 እስከ 5/5">
+        <div class="hud-top-row">
+            <span id="page-indicator-badge" class="page-counter-pill">ገጽ 1 / 5</span>
+            <span id="page-subtitle-label" class="page-label-text">3D የስጦታ ሳጥን እና ቁልፍ</span>
+        </div>
+        <div class="page-dots">
+            <button type="button" class="page-dot-btn active" data-goto-page="1">1/5 ስጦታ</button>
+            <button type="button" class="page-dot-btn" data-goto-page="2">2/5 ፓዝል</button>
+            <button type="button" class="page-dot-btn" data-goto-page="3">3/5 ኬክ</button>
+            <button type="button" class="page-dot-btn" data-goto-page="4">4/5 ዘፈኖች</button>
+            <button type="button" class="page-dot-btn" data-goto-page="5">5/5 ፎቶና ጽሑፍ</button>
+        </div>
+        <div class="hud-nav-row">
+            <button type="button" id="hud-prev-btn" class="nav-step-btn" disabled>⬅️ የቀደመው</button>
+            <button type="button" id="hud-next-btn" class="nav-step-btn next-accent">ቀጣይ (2/5) ➡️</button>
+        </div>
+    </nav>
+
+    <!-- PAGE 1/5: 3D GIFT BOX & KEY UNLOCK -->
+    <section id="screen-1" class="screen screen-active">
+        <div class="glass-card-3d tilt-surface">
+            <div class="badge">✨ ገጽ 1 / 5 • 3D የልደት ሰርፕራይዝ ✨</div>
+
+            <div id="gift-box-3d" class="stage-3d-gift" title="ስጦታውን ይንኩ">
+                <div class="gift-floor-shadow"></div>
+                <div id="gift-cube-3d" class="cube-3d">
+                    <div class="cube-face face-front"></div>
+                    <div class="cube-face face-back"></div>
+                    <div class="cube-face face-right"></div>
+                    <div class="cube-face face-left"></div>
+                    <div class="cube-face face-bottom"></div>
+                    <div class="cube-lid">
+                        <div class="bow-3d">🎀</div>
+                        <div class="lid-side lid-front"></div>
+                        <div class="lid-side lid-back"></div>
+                        <div class="lid-side lid-right"></div>
+                        <div class="lid-side lid-left"></div>
+                        <div class="lid-top"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gift-lock-chip" class="unlock-status-chip">
+                <span>🔑</span>
+                <span id="gift-lock-label">የስጦታ ቁልፍ ዝግጁ ነው</span>
+            </div>
+
+            <h1 id="secret-title-trigger" class="heading-gradient">መልካም ልደት!</h1>
+            <p id="entry-sub-copy" class="sub-copy">
+                ልዩ የ3D የልደት ስጦታ እና የልብ መልዕክት ተዘጋጅቶልዎታል። ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ።
+            </p>
+
+            <div class="btn-row">
+                <button type="button" id="open-surprise-btn" class="btn-3d-gold">
+                    <span>ሰርፕራይዙን ክፈት 🎁</span>
+                </button>
+                <button type="button" id="p1-next-btn" class="btn-3d-secondary">
+                    <span>ቀጣይ (2/5) ➡️</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 2/5: 3D PHOTO PUZZLE -->
+    <section id="screen-2" class="screen screen-hidden">
+        <div class="glass-card-3d tilt-surface">
+            <div class="puzzle-header-row">
+                <span class="step-chip">ገጽ 2 / 5 • 3D የፎቶ ፓዝል</span>
+                <span id="puzzle-moves-text" class="moves-counter">እንቅስቃሴዎች: 0</span>
+            </div>
+
+            <h2 class="heading-gradient" style="font-size: 26px;">ምስሉን ያስተካክሉ! 🧩</h2>
+            <p class="sub-copy" style="font-size: 14px; margin-bottom: 18px;">
+                ሁለት 3D ሳጥኖችን በመንካት ቦታቸውን ያቀያይሩና የልደት ምስሉን ይገጣጥሙ።
+            </p>
+
+            <div class="puzzle-box-3d">
+                <div id="puzzle-grid" class="puzzle-grid"></div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" id="p2-prev-btn" class="btn-3d-secondary">
+                    <span>⬅️ የቀደመው (1/5)</span>
+                </button>
+                <button type="button" id="shuffle-btn" class="btn-3d-secondary">
+                    <span>እንደገና በውዝ</span>
+                </button>
+                <button type="button" id="skip-puzzle-btn" class="btn-3d-violet">
+                    <span>ጨዋታውን አለፍ (3/5) ⏭️</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 3/5: 3D CAKE & BLOWABLE CANDLES -->
+    <section id="screen-3" class="screen screen-hidden">
+        <div class="glass-card-3d tilt-surface">
+            <div class="badge">🎂 ገጽ 3 / 5 • 3D ኬክ እና መልዕክት 🎂</div>
+
+            <p id="candle-status-text" class="candle-hint">
+                ✨ ምኞትዎን ይመኙና 3D ሻማዎቹን በመንካት ያጥፉ! ✨
+            </p>
+
+            <div class="cake-stage-3d">
+                <div class="candles-row-3d">
+                    <div class="candle-item" data-candle-index="0">
+                        <div id="flame-0" class="candle-flame"></div>
+                        <div id="smoke-0" class="candle-smoke"></div>
+                        <div class="candle-wick"></div>
+                        <div class="candle-body-3d body-pink"></div>
+                    </div>
+                    <div class="candle-item" data-candle-index="1">
+                        <div id="flame-1" class="candle-flame"></div>
+                        <div id="smoke-1" class="candle-smoke"></div>
+                        <div class="candle-wick"></div>
+                        <div class="candle-body-3d body-gold"></div>
+                    </div>
+                    <div class="candle-item" data-candle-index="2">
+                        <div id="flame-2" class="candle-flame"></div>
+                        <div id="smoke-2" class="candle-smoke"></div>
+                        <div class="candle-wick"></div>
+                        <div class="candle-body-3d body-blue"></div>
+                    </div>
+                </div>
+
+                <div class="cake-tier-top-3d">
+                    <span>🍓</span><span>🍒</span><span>🍓</span>
+                </div>
+                <div id="cake-label-text" class="cake-tier-bottom-3d">መልካም ልደት!</div>
+                <div class="cake-plate-3d"></div>
+
+                <button type="button" id="relight-btn" class="btn-relight hidden-el">
+                    🔥 ሻማዎቹን እንደገና አብራ
+                </button>
+            </div>
+
+            <div class="message-box-3d">
+                <h2 id="greeting-heading" class="card-title">
+                    መልካም ልደት <span id="greeting-name">ውድ ወዳጄ</span>!
+                </h2>
+                <p id="greeting-body" class="card-message">
+                    ዛሬ የተወለድክበት/ሽበት ልዩ ቀን ነው! አዲሱ የዕድሜ ዘመንህ/ሽ የጤና፣ የሰላም፣ የፍቅርና የስኬት እንዲሆን ከልብ እመኛለሁ። ሁልጊዜም ፈገግታህ/ሽ አይለይህ/ሽ! 🥳✨
+                </p>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" id="p3-prev-btn" class="btn-3d-secondary">
+                    <span>⬅️ የቀደመው (2/5)</span>
+                </button>
+                <button type="button" id="card-confetti-btn" class="btn-3d-secondary">
+                    <span>🎉 ደስታ!</span>
+                </button>
+                <button type="button" id="to-screen-4-btn" class="btn-3d-gold" style="max-width: 240px; font-size: 15px; padding: 13px 18px;">
+                    <span>ቀጣይ (4/5) ዘፈኖች ➡️</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 4/5: 3-SONG MUSIC LOUNGE -->
+    <section id="screen-4" class="screen wide screen-hidden">
+        <div class="glass-card-3d tilt-surface">
+            <div class="badge">🎵 ገጽ 4 / 5 • የልደት ዘፈኖች 🎵</div>
+            <h2 class="heading-gradient" style="font-size: 26px;">የልደት ዘፈኖች (3 ዘፈኖች)</h2>
+            <p class="sub-copy" style="font-size: 14px; margin-bottom: 14px;">
+                ከ3ቱ ዘፈኖች አንዱን በመንካት ያጫውቱ ወይም ያቁሙ።
+            </p>
+
+            <div id="songs-playlist-container" class="playlist-box">
+                <button type="button" class="song-item-btn" data-song-id="song-1">
+                    <span class="song-item-left">
+                        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span id="playlist-title-song-1" class="song-item-title">ዘፈን 1፦ መልካም ልደት (የክብረ በዓል ዜማ)</span>
+                    </span>
+                    <span id="playlist-badge-song-1" class="song-item-badge">▶️ አጫውት</span>
+                </button>
+                <button type="button" class="song-item-btn" data-song-id="song-2">
+                    <span class="song-item-left">
+                        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span id="playlist-title-song-2" class="song-item-title">ዘፈን 2፦ የደስታ ቀን (ፈጣን የልደት ዜማ)</span>
+                    </span>
+                    <span id="playlist-badge-song-2" class="song-item-badge">▶️ አጫውት</span>
+                </button>
+                <button type="button" class="song-item-btn" data-song-id="song-3">
+                    <span class="song-item-left">
+                        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span id="playlist-title-song-3" class="song-item-title">ዘፈን 3፦ የልብ ምኞት (ረጋ ያለ የልደት ዜማ)</span>
+                    </span>
+                    <span id="playlist-badge-song-3" class="song-item-badge">▶️ አጫውት</span>
+                </button>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" id="p4-prev-btn" class="btn-3d-secondary">
+                    <span>⬅️ የቀደመው (3/5)</span>
+                </button>
+                <button type="button" id="to-screen-5-btn" class="btn-3d-gold" style="max-width: 280px; font-size: 15px; padding: 13px 20px;">
+                    <span>ቀጣይ (5/5) ፎቶና ጽሑፍ ➡️</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 5/5: ተጨማሪ ጽሑፍ ከፎቶ ጋር (3D MEMORY PHOTOS & CAPTIONS) -->
+    <section id="screen-5" class="screen wide screen-hidden">
+        <div class="glass-card-3d">
+            <div class="badge">📸 ገጽ 5 / 5 • ተጨማሪ ጽሑፍ ከፎቶ ጋር 📸</div>
+            <h2 class="heading-gradient" style="font-size: 26px;">ተጨማሪ ጽሑፍ ከፎቶ ጋር</h2>
+            <p class="sub-copy" style="font-size: 14px; margin-bottom: 14px;">
+                ልዩ ትዝታዎች እና የልብ መልዕክቶች ከፎቶ ጋር በ3D ፍሬም ተቀምጠዋል።
+            </p>
+
+            <div id="memories-container" class="memories-grid"></div>
+
+            <div class="btn-row" style="margin-top: 16px;">
+                <button type="button" id="p5-prev-btn" class="btn-3d-secondary">
+                    <span>⬅️ የቀደመው (4/5)</span>
+                </button>
+                <button type="button" id="back-to-start-btn" class="btn-3d-secondary">
+                    <span>🏠 ወደ 1/5 ተመለስ</span>
+                </button>
+                <button type="button" id="celebrate-again-btn" class="btn-3d-gold" style="max-width: 220px; font-size: 15px; padding: 12px 18px;">
+                    <span>🎊 በድጋሚ አክብር!</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CREATOR-ONLY CUSTOMIZATION MODAL -->
+    <div id="owner-modal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <div>
+                    <span style="font-size: 11px; color: #fbbf24; font-weight: 800; display: block;">የባለቤት ብቻ ማስተካከያ (1/5 - 5/5)</span>
+                    <h2>የ3D ሰርፕራይዝ ማቀናበሪያ 🛠️</h2>
+                </div>
+                <button type="button" id="owner-close-btn" class="modal-close">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="owner-card">
+                    <h3>1️⃣ ርዕሶች፣ የባለልደቱ ስም እና መልዕክቶች</h3>
+                    <label style="font-size: 12px; color: #fde68a; font-weight: 700;">ዋና ርዕስ</label>
+                    <input type="text" id="input-main-title" class="input-box" placeholder="ዋና ርዕስ (ለምሳሌ፡ መልካም ልደት!)">
+
+                    <label style="font-size: 12px; color: #fde68a; font-weight: 700;">የባለልደቱ ስም</label>
+                    <input type="text" id="input-recipient-name" class="input-box" placeholder="የባለልደቱ ስም">
+
+                    <label style="font-size: 12px; color: #fde68a; font-weight: 700;">የመግቢያ ንዑስ ጽሑፍ (ገጽ 1/5)</label>
+                    <textarea id="input-sub-message" rows="2" class="textarea-box" placeholder="የመግቢያ ገጽ ንዑስ መልዕክት..."></textarea>
+
+                    <label style="font-size: 12px; color: #fde68a; font-weight: 700;">ዋና የልደት መልዕክት (ገጽ 3/5)</label>
+                    <textarea id="input-birthday-message" rows="4" class="textarea-box" placeholder="ዋና የልደት መልዕክት ይጻፉ..."></textarea>
+                </div>
+
+                <div class="owner-card">
+                    <h3>2️⃣ የ3D ፓዝል ፎቶ (ገጽ 2/5 • 3x3)</h3>
+                    <p class="owner-help">ባለልደቱ የሚገጣጥመውን ፎቶ ይምረጡ (ካልመረጡ ነባሩ 3D የኬክ ስዕል ይሆናል)።</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                        <label class="file-pill">
+                            <span>🖼️ የፓዝል ፎቶ ምረጥ</span>
+                            <input type="file" id="input-puzzle-photo" accept="image/*" class="hidden-el">
+                        </label>
+                        <button type="button" id="clear-puzzle-photo-btn" class="btn-small">ወደ 3D ኬክ ስዕል መልስ</button>
+                    </div>
+                    <div id="puzzle-preview-wrap" class="hidden-el" style="display: flex; align-items: center; gap: 10px;">
+                        <img id="puzzle-preview-img" src="" alt="Puzzle preview" style="width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid #fbbf24;">
+                        <span style="font-size: 12px; color: #6ee7b7; font-weight: 700;">✅ የፓዝል ፎቶ ተመርጧል (3x3 ዝግጁ)</span>
+                    </div>
+                </div>
+
+                <div class="owner-card">
+                    <h3>3️⃣ 3ቱን ዘፈኖች ርዕስ እና MP3 / ኦዲዮ ቀይር (ገጽ 4/5)</h3>
+                    <p class="owner-help">ለእያንዳንዱ ዘፈን ርዕስ ያስገቡ እና የራስዎን MP3/WAV/M4A ፋይል መጫን ወይም ነባሪ ዜማ መጠቀም ይችላሉ።</p>
+
+                    <div class="song-slot-box">
+                        <span class="song-slot-label">🎧 1ኛ ዘፈን ርዕስ እና ኦዲዮ</span>
+                        <input type="text" id="input-song-title-1" class="input-box" placeholder="1ኛ ዘፈን ርዕስ...">
+                        <div class="song-slot-controls">
+                            <label class="file-pill audio">
+                                <span>🎵 MP3 / Audio ምረጥ</span>
+                                <input type="file" id="input-song-file-1" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden-el">
+                            </label>
+                            <button type="button" id="preview-song-btn-1" class="btn-small">▶️ ሞክር</button>
+                            <button type="button" id="clear-song-file-1" class="btn-small hidden-el">ፋይል ሰርዝ</button>
+                        </div>
+                        <span id="song-slot-meta-1" class="song-slot-meta">ሁኔታ፡ ነባሪ ዜማ</span>
+                    </div>
+
+                    <div class="song-slot-box">
+                        <span class="song-slot-label">🎧 2ኛ ዘፈን ርዕስ እና ኦዲዮ</span>
+                        <input type="text" id="input-song-title-2" class="input-box" placeholder="2ኛ ዘፈን ርዕስ...">
+                        <div class="song-slot-controls">
+                            <label class="file-pill audio">
+                                <span>🎵 MP3 / Audio ምረጥ</span>
+                                <input type="file" id="input-song-file-2" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden-el">
+                            </label>
+                            <button type="button" id="preview-song-btn-2" class="btn-small">▶️ ሞክር</button>
+                            <button type="button" id="clear-song-file-2" class="btn-small hidden-el">ፋይል ሰርዝ</button>
+                        </div>
+                        <span id="song-slot-meta-2" class="song-slot-meta">ሁኔታ፡ ነባሪ ዜማ</span>
+                    </div>
+
+                    <div class="song-slot-box">
+                        <span class="song-slot-label">🎧 3ኛ ዘፈን ርዕስ እና ኦዲዮ</span>
+                        <input type="text" id="input-song-title-3" class="input-box" placeholder="3ኛ ዘፈን ርዕስ...">
+                        <div class="song-slot-controls">
+                            <label class="file-pill audio">
+                                <span>🎵 MP3 / Audio ምረጥ</span>
+                                <input type="file" id="input-song-file-3" accept="audio/*,.mp3,.wav,.m4a,.ogg" class="hidden-el">
+                            </label>
+                            <button type="button" id="preview-song-btn-3" class="btn-small">▶️ ሞክር</button>
+                            <button type="button" id="clear-song-file-3" class="btn-small hidden-el">ፋይል ሰርዝ</button>
+                        </div>
+                        <span id="song-slot-meta-3" class="song-slot-meta">ሁኔታ፡ ነባሪ ዜማ</span>
+                    </div>
+
+                    <p id="owner-audio-status" class="owner-help">ሁኔታ፡ ዝግጁ ነው</p>
+                </div>
+
+                <div class="owner-card">
+                    <h3>4️⃣ ተጨማሪ ጽሑፍ ከፎቶ ጋር (ገጽ 5/5)</h3>
+                    <p class="owner-help">በገጽ 5/5 ላይ የሚታዩትን ፎቶዎች እና የጽሑፍ መግለጫዎች ያክሉ፣ ያርሙ ወይም ይሰርዙ።</p>
+                    <input type="file" id="input-memory-file" accept="image/*" class="input-box" style="padding: 8px;">
+                    <input type="text" id="input-memory-caption" class="input-box" placeholder="የፎቶው መግለጫ ጽሑፍ...">
+                    <button type="button" id="add-memory-btn" class="btn-add">+ ፎቶ ከጽሑፍ ጋር ጨምር (ገጽ 5/5)</button>
+                    <div id="owner-draft-memories" class="draft-items"></div>
+                </div>
+            </div>
+
+            <div class="modal-foot">
+                <button type="button" id="save-owner-btn" class="btn-save">💾 ለውጦችን አስቀምጥ</button>
+                <button type="button" id="export-html-btn" class="btn-export">
+                    <span>📥</span>
+                    <span>የተዘጋጀውን ሙሉ ፋይል አውርድ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="custom-audio-player" loop playsinline preload="auto"></audio>
+
+    <script id="surprise-data-json" type="application/json">
+    {
+        "lockedGift": false,
+        "mainTitle": "መልካም ልደት!",
+        "recipientName": "ውድ ወዳጄ",
+        "subMessage": "ልዩ የ3D የልደት ስጦታ እና የልብ መልዕክት ተዘጋጅቶልዎታል። ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ።",
+        "birthdayMessage": "ዛሬ የተወለድክበት/ሽበት ልዩ ቀን ነው! አዲሱ የዕድሜ ዘመንህ/ሽ የጤና፣ የሰላም፣ የፍቅርና የስኬት እንዲሆን ከልብ እመኛለሁ። ሁልጊዜም ፈገግታህ/ሽ አይለይህ/ሽ! 🥳✨",
+        "puzzleImage": "",
+        "selectedSongId": "song-1",
+        "songs": [
+            {
+                "id": "song-1",
+                "title": "ዘፈን 1፦ መልካም ልደት (የክብረ በዓል ዜማ)",
+                "audioData": "",
+                "audioName": ""
+            },
+            {
+                "id": "song-2",
+                "title": "ዘፈን 2፦ የደስታ ቀን (ፈጣን የልደት ዜማ)",
+                "audioData": "",
+                "audioName": ""
+            },
+            {
+                "id": "song-3",
+                "title": "ዘፈን 3፦ የልብ ምኞት (ረጋ ያለ የልደት ዜማ)",
+                "audioData": "",
+                "audioName": ""
+            }
+        ],
+        "memories": [
+            {
+                "image": "",
+                "caption": "የዛሬው ልዩ ቀን በደስታ፣ በፈገግታ እና በፍቅር የተሞላ ይሁንልዎ! 🎂✨",
+                "isDefaultCard": true
+            },
+            {
+                "image": "",
+                "caption": "እያንዳንዱ አዲስ ዓመት አዳዲስ ስኬቶችን፣ ጤናን እና መልካም አጋጣሚዎችን ያምጣልዎ! 🌟🎁",
+                "isDefaultCard": true
+            }
+        ]
+    }
+    </script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const TOTAL_PAGES = 5;
+            const PAGE_META = {
+                1: { screenId: "screen-1", label: "3D የስጦታ ሳጥን እና ቁልፍ" },
+                2: { screenId: "screen-2", label: "3D የፎቶ ፓዝል (3x3)" },
+                3: { screenId: "screen-3", label: "3D ኬክ፣ ሻማዎች እና መልዕክት" },
+                4: { screenId: "screen-4", label: "3 የልደት ዘፈኖች" },
+                5: { screenId: "screen-5", label: "ተጨማሪ ጽሑፍ ከፎቶ ጋር" }
+            };
+
+            const DEFAULT_SONGS = [
+                {
+                    id: "song-1",
+                    title: "ዘፈን 1፦ መልካም ልደት (የክብረ በዓል ዜማ)",
+                    audioData: "",
+                    audioName: ""
+                },
+                {
+                    id: "song-2",
+                    title: "ዘፈን 2፦ የደስታ ቀን (ፈጣን የልደት ዜማ)",
+                    audioData: "",
+                    audioName: ""
+                },
+                {
+                    id: "song-3",
+                    title: "ዘፈን 3፦ የልብ ምኞት (ረጋ ያለ የልደት ዜማ)",
+                    audioData: "",
+                    audioName: ""
+                }
+            ];
+
+            let currentPage = 1;
+            let giftUnlocked = false;
+
+            let appState = {
+                lockedGift: false,
+                mainTitle: "መልካም ልደት!",
+                recipientName: "ውድ ወዳጄ",
+                subMessage: "ልዩ የ3D የልደት ስጦታ እና የልብ መልዕክት ተዘጋጅቶልዎታል። ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ።",
+                birthdayMessage: "ዛሬ የተወለድክበት/ሽበት ልዩ ቀን ነው! አዲሱ የዕድሜ ዘመንህ/ሽ የጤና፣ የሰላም፣ የፍቅርና የስኬት እንዲሆን ከልብ እመኛለሁ። ሁልጊዜም ፈገግታህ/ሽ አይለይህ/ሽ! 🥳✨",
+                puzzleImage: "",
+                selectedSongId: "song-1",
+                songs: DEFAULT_SONGS.map((s) => ({ ...s })),
+                memories: []
+            };
+
+            function isEditAllowed() {
+                return !appState.lockedGift && Boolean(document.getElementById("owner-modal"));
+            }
+
+            function buildDefaultPuzzleSvgDataUri() {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+                    <defs>
+                        <linearGradient id="bgGrad" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#3b0764"/>
+                            <stop offset="50%" stop-color="#be185d"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </linearGradient>
+                        <linearGradient id="tier1" x1="150" y1="0" x2="450" y2="0" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#d97706"/>
+                            <stop offset="35%" stop-color="#fef08a"/>
+                            <stop offset="70%" stop-color="#fde68a"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                        <linearGradient id="tier2" x1="190" y1="0" x2="410" y2="0" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#9d174d"/>
+                            <stop offset="35%" stop-color="#f472b6"/>
+                            <stop offset="70%" stop-color="#fb7185"/>
+                            <stop offset="100%" stop-color="#831843"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="600" height="600" fill="url(#bgGrad)"/>
+                    <circle cx="110" cy="110" r="65" fill="rgba(255,255,255,0.14)"/>
+                    <circle cx="495" cy="145" r="80" fill="rgba(254,240,138,0.16)"/>
+                    <text x="300" y="96" text-anchor="middle" fill="#fef08a" font-size="44" font-weight="900" font-family="sans-serif">መልካም ልደት!</text>
+                    <ellipse cx="300" cy="510" rx="205" ry="26" fill="#e2e8f0"/>
+                    <rect x="155" y="395" width="290" height="105" rx="24" fill="url(#tier1)"/>
+                    <ellipse cx="300" cy="395" rx="145" ry="24" fill="#fef9c3"/>
+                    <rect x="195" y="295" width="210" height="95" rx="22" fill="url(#tier2)"/>
+                    <ellipse cx="300" cy="295" rx="105" ry="20" fill="#fbcfe8"/>
+                    <rect x="242" y="226" width="16" height="68" rx="6" fill="#38bdf8"/>
+                    <ellipse cx="250" cy="206" rx="9" ry="16" fill="#fb923c"/>
+                    <rect x="292" y="214" width="16" height="80" rx="6" fill="#fbbf24"/>
+                    <ellipse cx="300" cy="194" rx="9" ry="16" fill="#fde047"/>
+                    <rect x="342" y="226" width="16" height="68" rx="6" fill="#fb7185"/>
+                    <ellipse cx="350" cy="206" rx="9" ry="16" fill="#f97316"/>
+                </svg>`;
+                return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+            }
+
+            function createGraphicCard(emoji, topText, subText, colorStart, colorEnd) {
+                try {
+                    const c = document.createElement("canvas");
+                    c.width = 560;
+                    c.height = 420;
+                    const ctx = c.getContext("2d");
+
+                    const grad = ctx.createLinearGradient(0, 0, 560, 420);
+                    grad.addColorStop(0, colorStart);
+                    grad.addColorStop(1, colorEnd);
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, 560, 420);
+
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+                    ctx.beginPath();
+                    ctx.arc(110, 90, 74, 0, Math.PI * 2);
+                    ctx.arc(455, 320, 94, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.font = "82px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(emoji, 280, 152);
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "bold 30px sans-serif";
+                    ctx.fillText(topText, 280, 242);
+
+                    ctx.fillStyle = "#fef08a";
+                    ctx.font = "bold 24px sans-serif";
+                    ctx.fillText(subText, 280, 292);
+
+                    return c.toDataURL("image/jpeg", 0.85);
+                } catch (e) {
+                    return "";
+                }
+            }
+
+            function ensureDefaultMemories() {
+                if (!Array.isArray(appState.memories) || appState.memories.length === 0) {
+                    appState.memories = [
+                        {
+                            image: createGraphicCard("🎂🎈", "መልካም ልደት!", "የደስታ እና የፍቅር ቀን!", "#ec4899", "#6d28d9"),
+                            caption: "የዛሬው ልዩ ቀን በደስታ፣ በፈገግታ እና በፍቅር የተሞላ ይሁንልዎ! 🎂✨",
+                            isDefaultCard: true
+                        },
+                        {
+                            image: createGraphicCard("🌟🎁", "መልካም ምኞት", "ረጅም ዕድሜና ጤና!", "#3b82f6", "#7e22ce"),
+                            caption: "እያንዳንዱ አዲስ ዓመት አዳዲስ ስኬቶችን፣ ጤናን እና መልካም አጋጣሚዎችን ያምጣልዎ! 🌟🎁",
+                            isDefaultCard: true
+                        }
+                    ];
+                } else {
+                    appState.memories = appState.memories.map((item, idx) => {
+                        if (item.isDefaultCard && !item.image) {
+                            return {
+                                image: idx === 0
+                                    ? createGraphicCard("🎂🎈", "መልካም ልደት!", "የደስታ እና የፍቅር ቀን!", "#ec4899", "#6d28d9")
+                                    : createGraphicCard("🌟🎁", "መልካም ምኞት", "ረጅም ዕድሜና ጤና!", "#3b82f6", "#7e22ce"),
+                                caption: item.caption || "",
+                                isDefaultCard: true
+                            };
+                        }
+                        return item;
+                    });
+                }
+            }
+
+            function normalizeSongs() {
+                const rawSongs = Array.isArray(appState.songs) ? appState.songs : [];
+                appState.songs = DEFAULT_SONGS.map((def, i) => {
+                    const match = rawSongs.find((s) => s && s.id === def.id) || rawSongs[i] || {};
+                    return {
+                        id: def.id,
+                        title: (typeof match.title === "string" && match.title.trim()) ? match.title.trim() : def.title,
+                        audioData: typeof match.audioData === "string" ? match.audioData : "",
+                        audioName: typeof match.audioName === "string" ? match.audioName : ""
+                    };
+                });
+
+                if (!appState.songs.some((s) => s.id === appState.selectedSongId)) {
+                    appState.selectedSongId = "song-1";
+                }
+            }
+
+            function getSong(songId) {
+                normalizeSongs();
+                return appState.songs.find((s) => s.id === songId) || appState.songs[0];
+            }
+
+            function loadDataFromScript() {
+                try {
+                    const dataEl = document.getElementById("surprise-data-json");
+                    if (dataEl && dataEl.textContent && dataEl.textContent.trim()) {
+                        const parsed = JSON.parse(dataEl.textContent);
+                        if (parsed && typeof parsed === "object") {
+                            appState = Object.assign(appState, parsed);
+                        }
+                    }
+                } catch (err) {}
+
+                if (!appState.mainTitle || !appState.mainTitle.trim()) {
+                    appState.mainTitle = "መልካም ልደት!";
+                }
+                if (!appState.subMessage || !appState.subMessage.trim()) {
+                    appState.subMessage = "ልዩ የ3D የልደት ስጦታ እና የልብ መልዕክት ተዘጋጅቶልዎታል። ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ።";
+                }
+                normalizeSongs();
+                ensureDefaultMemories();
+
+                if (appState.lockedGift) {
+                    const modal = document.getElementById("owner-modal");
+                    if (modal && modal.parentNode) {
+                        modal.parentNode.removeChild(modal);
+                    }
+                }
+            }
+
+            function showToast(msg) {
+                try {
+                    const el = document.getElementById("toast-banner");
+                    if (!el) return;
+                    el.textContent = msg;
+                    el.classList.add("show");
+                    clearTimeout(window._toastTimer);
+                    window._toastTimer = setTimeout(() => {
+                        el.classList.remove("show");
+                    }, 2600);
+                } catch (e) {}
+            }
+
+            function init3DTilt() {
+                const surfaces = document.querySelectorAll(".tilt-surface");
+                surfaces.forEach((card) => {
+                    card.addEventListener("pointermove", (e) => {
+                        if (e.pointerType === "touch") return;
+                        const rect = card.getBoundingClientRect();
+                        const x = (e.clientX - rect.left) / rect.width - 0.5;
+                        const y = (e.clientY - rect.top) / rect.height - 0.5;
+                        card.style.transform = `rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
+                    });
+                    card.addEventListener("pointerleave", () => {
+                        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+                    });
+                });
+            }
+
+            /* Confetti Engine */
+            const confettiList = [];
+            let confettiFrame = null;
+
+            function launchConfetti(amount = 95) {
+                try {
+                    const canvas = document.getElementById("confetti-canvas");
+                    if (!canvas) return;
+                    const ctx = canvas.getContext("2d");
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+
+                    const colors = ["#fbbf24", "#ec4899", "#a855f7", "#38bdf8", "#34d399", "#f43f5e"];
+                    for (let i = 0; i < amount; i++) {
+                        confettiList.push({
+                            x: canvas.width * (0.15 + Math.random() * 0.7),
+                            y: canvas.height * 0.45,
+                            vx: (Math.random() - 0.5) * 14,
+                            vy: (Math.random() - 0.85) * 15,
+                            w: 7 + Math.random() * 6,
+                            h: 4 + Math.random() * 4,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            rot: Math.random() * 360,
+                            vRot: (Math.random() - 0.5) * 12,
+                            life: 105 + Math.random() * 45
+                        });
+                    }
+
+                    if (!confettiFrame) {
+                        const step = () => {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            for (let i = confettiList.length - 1; i >= 0; i--) {
+                                const p = confettiList[i];
+                                p.x += p.vx;
+                                p.y += p.vy;
+                                p.vy += 0.36;
+                                p.vx *= 0.98;
+                                p.rot += p.vRot;
+                                p.life--;
+
+                                ctx.save();
+                                ctx.translate(p.x, p.y);
+                                ctx.rotate((p.rot * Math.PI) / 180);
+                                ctx.fillStyle = p.color;
+                                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                                ctx.restore();
+
+                                if (p.life <= 0 || p.y > canvas.height + 30) {
+                                    confettiList.splice(i, 1);
+                                }
+                            }
+
+                            if (confettiList.length > 0) {
+                                confettiFrame = requestAnimationFrame(step);
+                            } else {
+                                confettiFrame = null;
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            }
+                        };
+                        confettiFrame = requestAnimationFrame(step);
+                    }
+                } catch (e) {}
+            }
+
+            function init3DOrbs() {
+                try {
+                    const layer = document.getElementById("orbs-layer");
+                    if (!layer) return;
+                    layer.innerHTML = "";
+                    const gradients = [
+                        "radial-gradient(circle at 30% 30%, #f9a8d4, #be185d)",
+                        "radial-gradient(circle at 30% 30%, #fde047, #d97706)",
+                        "radial-gradient(circle at 30% 30%, #c4b5fd, #6d28d9)",
+                        "radial-gradient(circle at 30% 30%, #6ee7b7, #059669)",
+                        "radial-gradient(circle at 30% 30%, #93c5fd, #1d4ed8)"
+                    ];
+                    for (let i = 0; i < 12; i++) {
+                        const orb = document.createElement("div");
+                        orb.className = "orb-3d";
+                        const size = 28 + Math.round(Math.random() * 28);
+                        orb.style.width = `${size}px`;
+                        orb.style.height = `${size}px`;
+                        orb.style.background = gradients[i % gradients.length];
+                        orb.style.left = `${Math.random() * 92}%`;
+                        orb.style.animationDuration = `${13 + Math.random() * 9}s`;
+                        orb.style.animationDelay = `${Math.random() * 5}s`;
+                        layer.appendChild(orb);
+                    }
+                } catch (e) {}
+            }
+
+            /* Audio & 3-Song Playback */
+            let audioContext = null;
+            let isPlayingAudio = false;
+            let melodyTimeout = null;
+            let noteIdx = 0;
+
+            const MELODY_PRESETS = {
+                "song-1": {
+                    wave: "triangle",
+                    tempo: 1.0,
+                    notes: [
+                        { f: 261.63, d: 0.34 }, { f: 261.63, d: 0.24 }, { f: 293.66, d: 0.58 },
+                        { f: 261.63, d: 0.58 },  { f: 349.23, d: 0.58 },  { f: 329.63, d: 0.95 },
+                        { f: 261.63, d: 0.34 }, { f: 261.63, d: 0.24 }, { f: 293.66, d: 0.58 },
+                        { f: 261.63, d: 0.58 },  { f: 392.00, d: 0.58 },  { f: 349.23, d: 0.95 },
+                        { f: 261.63, d: 0.34 }, { f: 261.63, d: 0.24 }, { f: 523.25, d: 0.58 },
+                        { f: 440.00, d: 0.58 },  { f: 349.23, d: 0.58 },  { f: 329.63, d: 0.58 },
+                        { f: 293.66, d: 0.95 },  { f: 466.16, d: 0.34 }, { f: 466.16, d: 0.24 },
+                        { f: 440.00, d: 0.58 },  { f: 349.23, d: 0.58 },  { f: 392.00, d: 0.58 },
+                        { f: 349.23, d: 1.05 }
+                    ]
+                },
+                "song-2": {
+                    wave: "sine",
+                    tempo: 0.72,
+                    notes: [
+                        { f: 392.00, d: 0.28 }, { f: 440.00, d: 0.28 }, { f: 523.25, d: 0.28 },
+                        { f: 659.25, d: 0.45 }, { f: 587.33, d: 0.28 }, { f: 523.25, d: 0.55 },
+                        { f: 392.00, d: 0.28 }, { f: 440.00, d: 0.28 }, { f: 523.25, d: 0.28 },
+                        { f: 587.33, d: 0.45 }, { f: 523.25, d: 0.28 }, { f: 392.00, d: 0.55 },
+                        { f: 523.25, d: 0.28 }, { f: 659.25, d: 0.28 }, { f: 783.99, d: 0.55 },
+                        { f: 659.25, d: 0.28 }, { f: 587.33, d: 0.28 }, { f: 523.25, d: 0.7 }
+                    ]
+                },
+                "song-3": {
+                    wave: "sine",
+                    tempo: 1.24,
+                    notes: [
+                        { f: 349.23, d: 0.55 }, { f: 440.00, d: 0.55 }, { f: 523.25, d: 0.75 },
+                        { f: 440.00, d: 0.55 }, { f: 392.00, d: 0.55 }, { f: 349.23, d: 0.85 },
+                        { f: 293.66, d: 0.55 }, { f: 349.23, d: 0.55 }, { f: 440.00, d: 0.75 },
+                        { f: 392.00, d: 0.55 }, { f: 329.63, d: 0.55 }, { f: 349.23, d: 1.0 }
+                    ]
+                }
+            };
+
+            function ensureWebAudio() {
+                try {
+                    if (!audioContext) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (Ctx) audioContext = new Ctx();
+                    }
+                    if (audioContext && audioContext.state === "suspended") {
+                        audioContext.resume().catch(() => {});
+                    }
+                } catch (e) {}
+            }
+
+            function triggerNote(freq, sec, wave) {
+                try {
+                    if (!audioContext || !isPlayingAudio) return;
+                    const now = audioContext.currentTime;
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.type = wave || "triangle";
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.18, now + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + sec + 0.12);
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.start(now);
+                    osc.stop(now + sec + 0.14);
+                } catch (e) {}
+            }
+
+            function stepMelody() {
+                try {
+                    if (!isPlayingAudio) return;
+                    const current = getSong(appState.selectedSongId);
+                    if (current && current.audioData) return;
+
+                    const preset = MELODY_PRESETS[current.id] || MELODY_PRESETS["song-1"];
+                    const n = preset.notes[noteIdx % preset.notes.length];
+                    const dur = n.d * preset.tempo;
+                    triggerNote(n.f, dur, preset.wave);
+                    noteIdx = (noteIdx + 1) % preset.notes.length;
+                    const delay = noteIdx === 0 ? 1050 : dur * 1000 + 80;
+                    melodyTimeout = setTimeout(stepMelody, delay);
+                } catch (e) {}
+            }
+
+            function renderPlaylistUI() {
+                normalizeSongs();
+                const activeId = appState.selectedSongId || "song-1";
+                appState.songs.forEach((song) => {
+                    const titleEl = document.getElementById(`playlist-title-${song.id}`);
+                    if (titleEl) titleEl.textContent = song.title;
+                    const btn = document.querySelector(`.song-item-btn[data-song-id="${song.id}"]`);
+                    const badge = document.getElementById(`playlist-badge-${song.id}`);
+                    const playingThis = isPlayingAudio && activeId === song.id;
+                    if (btn) btn.classList.toggle("playing", playingThis);
+                    if (badge) badge.textContent = playingThis ? "⏸️ አቁም" : "▶️ አጫውት";
+                });
+            }
+
+            function updateAudioLabels(statusOverride) {
+                const iconEl = document.getElementById("top-music-icon");
+                const textEl = document.getElementById("top-music-text");
+                if (iconEl) iconEl.textContent = isPlayingAudio ? "🔊" : "🔇";
+                if (textEl) textEl.textContent = isPlayingAudio ? "አቁም" : "ሙዚቃ";
+
+                const current = getSong(appState.selectedSongId);
+                const ownerStatus = document.getElementById("owner-audio-status");
+                if (ownerStatus) {
+                    const srcLabel = current.audioData
+                        ? `${current.title} (${current.audioName || "MP3/Audio"})`
+                        : `${current.title} (ነባሪ ዜማ)`;
+                    const stateLabel = isPlayingAudio ? "እየተጫወተ ነው" : "ቆሟል";
+                    ownerStatus.textContent = statusOverride || `ሁኔታ፡ ${srcLabel} — ${stateLabel}`;
+                    ownerStatus.style.color = isPlayingAudio ? "#6ee7b7" : "#e9d5ff";
+                }
+
+                renderPlaylistUI();
+            }
+
+            function startMelodyFallback(current) {
+                const audioEl = document.getElementById("custom-audio-player");
+                if (audioEl) audioEl.pause();
+                ensureWebAudio();
+                stepMelody();
+                updateAudioLabels(`🎵 እየተጫወተ ነው፡ ${current.title} (ዜማ)`);
+            }
+
+            function playSong(songId) {
+                try {
+                    if (songId && MELODY_PRESETS[songId]) {
+                        appState.selectedSongId = songId;
+                        noteIdx = 0;
+                    }
+                    isPlayingAudio = true;
+                    clearTimeout(melodyTimeout);
+
+                    const audioEl = document.getElementById("custom-audio-player");
+                    const current = getSong(appState.selectedSongId);
+
+                    if (current && current.audioData && audioEl) {
+                        audioEl.volume = 1.0;
+                        if (audioEl.src !== current.audioData) {
+                            audioEl.src = current.audioData;
+                            audioEl.load();
+                        }
+                        const p = audioEl.play();
+                        if (p && typeof p.then === "function") {
+                            p.then(() => {
+                                updateAudioLabels(`✅ እየተጫወተ ነው፡ ${current.title} (${current.audioName || "Audio"})`);
+                            }).catch(() => {
+                                startMelodyFallback(current);
+                            });
+                        } else {
+                            updateAudioLabels();
+                        }
+                    } else {
+                        startMelodyFallback(current);
+                    }
+                } catch (err) {
+                    updateAudioLabels();
+                }
+            }
+
+            function pauseSong() {
+                try {
+                    isPlayingAudio = false;
+                    clearTimeout(melodyTimeout);
+                    const audioEl = document.getElementById("custom-audio-player");
+                    if (audioEl) audioEl.pause();
+                    updateAudioLabels();
+                } catch (e) {}
+            }
+
+            function playTapClick(freq) {
+                try {
+                    ensureWebAudio();
+                    if (!audioContext) return;
+                    const now = audioContext.currentTime;
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq || 440, now);
+                    osc.frequency.exponentialRampToValueAtTime((freq || 440) * 1.35, now + 0.08);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                } catch (e) {}
+            }
+
+            /* 5-Page Navigation Flow (1/5 .. 5/5) */
+            function updatePageHUD() {
+                const badge = document.getElementById("page-indicator-badge");
+                const subLabel = document.getElementById("page-subtitle-label");
+                const prevBtn = document.getElementById("hud-prev-btn");
+                const nextBtn = document.getElementById("hud-next-btn");
+
+                if (badge) badge.textContent = `ገጽ ${currentPage} / ${TOTAL_PAGES}`;
+                if (subLabel && PAGE_META[currentPage]) subLabel.textContent = PAGE_META[currentPage].label;
+
+                if (prevBtn) {
+                    prevBtn.disabled = currentPage <= 1;
+                    prevBtn.textContent = currentPage > 1 ? `⬅️ የቀደመው (${currentPage - 1}/${TOTAL_PAGES})` : "⬅️ የቀደመው";
+                }
+
+                if (nextBtn) {
+                    nextBtn.disabled = currentPage >= TOTAL_PAGES;
+                    nextBtn.textContent = currentPage < TOTAL_PAGES ? `ቀጣይ (${currentPage + 1}/${TOTAL_PAGES}) ➡️` : "መጨረሻ (5/5) ✨";
+                }
+
+                document.querySelectorAll(".page-dot-btn").forEach((dot) => {
+                    const p = parseInt(dot.getAttribute("data-goto-page") || "0", 10);
+                    dot.classList.toggle("active", p === currentPage);
+                });
+            }
+
+            function goToPage(pageNum) {
+                const num = Math.max(1, Math.min(TOTAL_PAGES, parseInt(pageNum, 10) || 1));
+                currentPage = num;
+
+                for (let i = 1; i <= TOTAL_PAGES; i++) {
+                    const sec = document.getElementById(`screen-${i}`);
+                    if (!sec) continue;
+                    if (i === currentPage) {
+                        sec.classList.remove("screen-hidden");
+                        sec.classList.add("screen-active");
+                    } else {
+                        sec.classList.remove("screen-active");
+                        sec.classList.add("screen-hidden");
+                    }
+                }
+
+                updatePageHUD();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function unlockAndOpenSurprise() {
+                giftUnlocked = true;
+                const cube = document.getElementById("gift-cube-3d");
+                const lockLabel = document.getElementById("gift-lock-label");
+                if (cube) cube.classList.add("unlocked");
+                if (lockLabel) lockLabel.textContent = "ቁልፉ ተከፍቷል • ወደ 2/5 በማለፍ ላይ...";
+
+                try {
+                    launchConfetti(95);
+                    if (!isPlayingAudio) {
+                        playSong(appState.selectedSongId || "song-1");
+                    }
+                } catch (err) {}
+
+                goToPage(2);
+            }
+
+            /* Page 2/5: 3D Photo Puzzle */
+            let puzzleSourceUrl = "";
+            let tileOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            let pickedTile = null;
+            let puzzleMoves = 0;
+
+            function refreshPuzzleImage() {
+                if (appState.puzzleImage && appState.puzzleImage.trim()) {
+                    puzzleSourceUrl = appState.puzzleImage.trim();
+                } else {
+                    puzzleSourceUrl = buildDefaultPuzzleSvgDataUri();
+                }
+            }
+
+            function initPuzzleBoard() {
+                puzzleMoves = 0;
+                pickedTile = null;
+                const movesEl = document.getElementById("puzzle-moves-text");
+                if (movesEl) movesEl.textContent = "እንቅስቃሴዎች: 0";
+                tileOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+                do {
+                    for (let i = tileOrder.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [tileOrder[i], tileOrder[j]] = [tileOrder[j], tileOrder[i]];
+                    }
+                } while (tileOrder.every((val, i) => val === i));
+
+                renderPuzzleBoard();
+            }
+
+            function renderPuzzleBoard(swappedIndices = []) {
+                const grid = document.getElementById("puzzle-grid");
+                if (!grid) return;
+                grid.innerHTML = "";
+
+                tileOrder.forEach((pieceNum, slotIdx) => {
+                    const tile = document.createElement("div");
+                    let cls = "puzzle-tile";
+                    if (pickedTile === slotIdx) cls += " selected";
+                    if (swappedIndices.includes(slotIdx)) cls += " swapped";
+                    tile.className = cls;
+                    tile.setAttribute("data-slot-index", String(slotIdx));
+                    const row = Math.floor(pieceNum / 3);
+                    const col = pieceNum % 3;
+
+                    tile.style.backgroundImage = `url("${puzzleSourceUrl}")`;
+                    tile.style.backgroundSize = "300% 300%";
+                    tile.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+
+                    const numTag = document.createElement("span");
+                    numTag.className = "tile-num";
+                    numTag.textContent = String(pieceNum + 1);
+                    tile.appendChild(numTag);
+
+                    grid.appendChild(tile);
+                });
+            }
+
+            function handleTileClick(slotIdx) {
+                playTapClick(460);
+                if (pickedTile === null) {
+                    pickedTile = slotIdx;
+                    renderPuzzleBoard();
+                } else if (pickedTile === slotIdx) {
+                    pickedTile = null;
+                    renderPuzzleBoard();
+                } else {
+                    const first = pickedTile;
+                    [tileOrder[first], tileOrder[slotIdx]] = [tileOrder[slotIdx], tileOrder[first]];
+                    pickedTile = null;
+                    puzzleMoves++;
+                    const movesEl = document.getElementById("puzzle-moves-text");
+                    if (movesEl) movesEl.textContent = `እንቅስቃሴዎች: ${puzzleMoves}`;
+                    renderPuzzleBoard([first, slotIdx]);
+
+                    if (tileOrder.every((val, i) => val === i)) {
+                        setTimeout(() => goToPage3FromPuzzle(false), 380);
+                    }
+                }
+            }
+
+            function goToPage3FromPuzzle(wasSkipped) {
+                if (!wasSkipped) {
+                    showToast("ጎበዝ! 3D ፓዝሉን በትክክል ገጣጥመዋል! 🎉");
+                }
+                launchConfetti(105);
+                goToPage(3);
+            }
+
+            /* Page 3/5: 3D Candles */
+            let candlesBlown = [false, false, false];
+
+            function blowOutCandle(idx) {
+                if (candlesBlown[idx]) return;
+                candlesBlown[idx] = true;
+
+                const flame = document.getElementById(`flame-${idx}`);
+                const smoke = document.getElementById(`smoke-${idx}`);
+                if (flame) flame.classList.add("blown");
+                if (smoke) {
+                    smoke.classList.remove("rise");
+                    void smoke.offsetWidth;
+                    smoke.classList.add("rise");
+                }
+
+                playTapClick(280);
+
+                if (candlesBlown.every(Boolean)) {
+                    const statusEl = document.getElementById("candle-status-text");
+                    if (statusEl) statusEl.textContent = "🎉 ምኞትዎ ሁሉ ይሳካልዎት! መልካም ልደት! 🎉";
+                    const relightBtn = document.getElementById("relight-btn");
+                    if (relightBtn) relightBtn.classList.remove("hidden-el");
+                    launchConfetti(125);
+                    showToast("ሁሉም ሻማዎች ጠፍተዋል! ምኞትዎ ይፈጸም! ✨");
+                }
+            }
+
+            function relightCandles() {
+                candlesBlown = [false, false, false];
+                for (let i = 0; i < 3; i++) {
+                    const f = document.getElementById(`flame-${i}`);
+                    if (f) f.classList.remove("blown");
+                }
+                const statusEl = document.getElementById("candle-status-text");
+                if (statusEl) statusEl.textContent = "✨ ምኞትዎን ይመኙና 3D ሻማዎቹን በመንካት ያጥፉ! ✨";
+                const relightBtn = document.getElementById("relight-btn");
+                if (relightBtn) relightBtn.classList.add("hidden-el");
+                playTapClick(540);
+            }
+
+            /* Render Page 1/5, 3/5 & Page 5/5 Memories */
+            function renderCardAndMemories() {
+                const safeTitle = appState.mainTitle || "መልካም ልደት!";
+                const safeName = appState.recipientName || "ውድ ወዳጄ";
+
+                const titleTrigger = document.getElementById("secret-title-trigger");
+                if (titleTrigger) titleTrigger.textContent = safeTitle;
+
+                const cakeLabel = document.getElementById("cake-label-text");
+                if (cakeLabel) cakeLabel.textContent = safeTitle;
+
+                const subCopy = document.getElementById("entry-sub-copy");
+                if (subCopy) subCopy.textContent = appState.subMessage || "";
+
+                const headingEl = document.getElementById("greeting-heading");
+                if (headingEl) {
+                    headingEl.innerHTML = "";
+                    headingEl.appendChild(document.createTextNode(`${safeTitle} `));
+                    const span = document.createElement("span");
+                    span.id = "greeting-name";
+                    span.textContent = safeName;
+                    headingEl.appendChild(span);
+                }
+
+                const bodyEl = document.getElementById("greeting-body");
+                if (bodyEl) bodyEl.textContent = appState.birthdayMessage || "";
+
+                const container = document.getElementById("memories-container");
+                if (!container) return;
+                container.innerHTML = "";
+
+                (appState.memories || []).forEach((mem) => {
+                    const card = document.createElement("div");
+                    card.className = "memory-card-3d";
+
+                    if (mem.image) {
+                        const img = document.createElement("img");
+                        img.src = mem.image;
+                        img.alt = mem.caption || "የትዝታ ፎቶ";
+                        card.appendChild(img);
+                    }
+
+                    if (mem.caption && mem.caption.trim()) {
+                        const p = document.createElement("p");
+                        p.textContent = mem.caption;
+                        card.appendChild(p);
+                    }
+
+                    container.appendChild(card);
+                });
+            }
+
+            /* Creator-Only Secret Trigger (5 taps within 3 seconds or ?edit=true) */
+            let titleTapTimestamps = [];
+
+            function handleSecretTap() {
+                if (!isEditAllowed()) return;
+
+                const now = Date.now();
+                titleTapTimestamps = titleTapTimestamps.filter((ts) => now - ts <= 3000);
+                titleTapTimestamps.push(now);
+
+                if (titleTapTimestamps.length >= 5) {
+                    titleTapTimestamps = [];
+                    openOwnerModal();
+                }
+            }
+
+            function renderDraftMemoriesList() {
+                const list = document.getElementById("owner-draft-memories");
+                if (!list) return;
+                list.innerHTML = "";
+
+                (appState.memories || []).forEach((mem, idx) => {
+                    const row = document.createElement("div");
+                    row.className = "draft-item";
+
+                    const top = document.createElement("div");
+                    top.className = "draft-item-top";
+
+                    if (mem.image) {
+                        const img = document.createElement("img");
+                        img.src = mem.image;
+                        img.alt = "Memory thumbnail";
+                        top.appendChild(img);
+                    }
+
+                    const tag = document.createElement("span");
+                    tag.className = "draft-item-tag";
+                    tag.textContent = `ገጽ 5/5 ፎቶ #${idx + 1}`;
+                    top.appendChild(tag);
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn-del";
+                    delBtn.setAttribute("data-delete-memory-index", String(idx));
+                    delBtn.textContent = "ሰርዝ";
+                    top.appendChild(delBtn);
+
+                    row.appendChild(top);
+
+                    const capInput = document.createElement("input");
+                    capInput.type = "text";
+                    capInput.className = "input-box";
+                    capInput.value = mem.caption || "";
+                    capInput.placeholder = "የፎቶው መግለጫ ጽሑፍ...";
+                    capInput.addEventListener("input", () => {
+                        appState.memories[idx].caption = capInput.value;
+                        renderCardAndMemories();
+                    });
+                    row.appendChild(capInput);
+
+                    list.appendChild(row);
+                });
+            }
+
+            function syncOwnerAudioSlots() {
+                normalizeSongs();
+                appState.songs.forEach((song, idx) => {
+                    const num = idx + 1;
+                    const clearBtn = document.getElementById(`clear-song-file-${num}`);
+                    const metaEl = document.getElementById(`song-slot-meta-${num}`);
+
+                    if (clearBtn) {
+                        if (song.audioData) clearBtn.classList.remove("hidden-el");
+                        else clearBtn.classList.add("hidden-el");
+                    }
+
+                    if (metaEl) {
+                        if (song.audioData) {
+                            metaEl.textContent = `✅ ተጭኗል፡ ${song.audioName || "የተመረጠ ኦዲዮ"}`;
+                            metaEl.style.color = "#6ee7b7";
+                        } else {
+                            metaEl.textContent = "ሁኔታ፡ ነባሪ ዜማ (የራስዎን MP3/Audio መምረጥ ይችላሉ)";
+                            metaEl.style.color = "#c4b5fd";
+                        }
+                    }
+                });
+                updateAudioLabels();
+            }
+
+            function applySongTitleInputs() {
+                normalizeSongs();
+                appState.songs.forEach((song, idx) => {
+                    const inp = document.getElementById(`input-song-title-${idx + 1}`);
+                    if (inp) {
+                        song.title = inp.value.trim() || DEFAULT_SONGS[idx].title;
+                    }
+                });
+            }
+
+            function openOwnerModal() {
+                if (!isEditAllowed()) return;
+                try {
+                    normalizeSongs();
+                    const mainTitleInp = document.getElementById("input-main-title");
+                    const nameInp = document.getElementById("input-recipient-name");
+                    const subInp = document.getElementById("input-sub-message");
+                    const msgInp = document.getElementById("input-birthday-message");
+
+                    if (mainTitleInp) mainTitleInp.value = appState.mainTitle || "መልካም ልደት!";
+                    if (nameInp) nameInp.value = appState.recipientName || "";
+                    if (subInp) subInp.value = appState.subMessage || "";
+                    if (msgInp) msgInp.value = appState.birthdayMessage || "";
+
+                    appState.songs.forEach((song, idx) => {
+                        const inp = document.getElementById(`input-song-title-${idx + 1}`);
+                        if (inp) inp.value = song.title || DEFAULT_SONGS[idx].title;
+                    });
+
+                    const pWrap = document.getElementById("puzzle-preview-wrap");
+                    const pImg = document.getElementById("puzzle-preview-img");
+                    if (appState.puzzleImage && pWrap && pImg) {
+                        pImg.src = appState.puzzleImage;
+                        pWrap.classList.remove("hidden-el");
+                    } else if (pWrap) {
+                        pWrap.classList.add("hidden-el");
+                    }
+
+                    syncOwnerAudioSlots();
+                    renderDraftMemoriesList();
+                    const modal = document.getElementById("owner-modal");
+                    if (modal) {
+                        modal.classList.add("open");
+                        const body = modal.querySelector(".modal-body");
+                        if (body) body.scrollTop = 0;
+                    }
+                    showToast("የባለቤት ማስተካከያ ተከፍቷል 🛠️");
+                } catch (err) {}
+            }
+
+            function closeOwnerModal() {
+                try {
+                    const modal = document.getElementById("owner-modal");
+                    if (modal) modal.classList.remove("open");
+                } catch (err) {}
+            }
+
+            function compressImageFile(file, maxSize, isSquare, done) {
+                try {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement("canvas");
+                            const ctx = canvas.getContext("2d");
+                            if (isSquare) {
+                                canvas.width = maxSize;
+                                canvas.height = maxSize;
+                                const side = Math.min(img.width, img.height);
+                                const sx = (img.width - side) / 2;
+                                const sy = (img.height - side) / 2;
+                                ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+                            } else {
+                                let w = img.width;
+                                let h = img.height;
+                                if (w > maxSize || h > maxSize) {
+                                    if (w > h) {
+                                        h = Math.round((h * maxSize) / w);
+                                        w = maxSize;
+                                    } else {
+                                        w = Math.round((w * maxSize) / h);
+                                        h = maxSize;
+                                    }
+                                }
+                                canvas.width = w;
+                                canvas.height = h;
+                                ctx.drawImage(img, 0, 0, w, h);
+                            }
+                            done(canvas.toDataURL("image/jpeg", 0.82));
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                } catch (e) {
+                    showToast("ፎቶውን ማዘጋጀት አልተቻለም።");
+                }
+            }
+
+            function commitOwnerInputs() {
+                const mainTitleInp = document.getElementById("input-main-title");
+                const nameInp = document.getElementById("input-recipient-name");
+                const subInp = document.getElementById("input-sub-message");
+                const msgInp = document.getElementById("input-birthday-message");
+
+                if (mainTitleInp && mainTitleInp.value.trim()) appState.mainTitle = mainTitleInp.value.trim();
+                if (nameInp && nameInp.value.trim()) appState.recipientName = nameInp.value.trim();
+                if (subInp && subInp.value.trim()) appState.subMessage = subInp.value.trim();
+                if (msgInp && msgInp.value.trim()) appState.birthdayMessage = msgInp.value.trim();
+                applySongTitleInputs();
+            }
+
+            function saveOwnerChanges() {
+                commitOwnerInputs();
+                refreshPuzzleImage();
+                initPuzzleBoard();
+                renderCardAndMemories();
+                renderPlaylistUI();
+                syncOwnerAudioSlots();
+                closeOwnerModal();
+                launchConfetti(85);
+                showToast("ለውጦቹ ተቀምጠዋል! 🎉");
+            }
+
+            function exportLockedRecipientHtml() {
+                commitOwnerInputs();
+                refreshPuzzleImage();
+                initPuzzleBoard();
+                renderCardAndMemories();
+                renderPlaylistUI();
+                closeOwnerModal();
+
+                try {
+                    const cloneDoc = document.documentElement.cloneNode(true);
+
+                    const modalInClone = cloneDoc.querySelector("#owner-modal");
+                    if (modalInClone && modalInClone.parentNode) {
+                        modalInClone.parentNode.removeChild(modalInClone);
+                    }
+
+                    const orbsInClone = cloneDoc.querySelector("#orbs-layer");
+                    if (orbsInClone) orbsInClone.innerHTML = "";
+
+                    for (let i = 1; i <= TOTAL_PAGES; i++) {
+                        const sec = cloneDoc.querySelector(`#screen-${i}`);
+                        if (!sec) continue;
+                        if (i === 1) {
+                            sec.classList.remove("screen-hidden");
+                            sec.classList.add("screen-active");
+                        } else {
+                            sec.classList.remove("screen-active");
+                            sec.classList.add("screen-hidden");
+                        }
+                    }
+
+                    const exportedPayload = Object.assign({}, appState, { lockedGift: true });
+                    const jsonScriptInClone = cloneDoc.querySelector("#surprise-data-json");
+                    const safeJson = JSON.stringify(exportedPayload).replace(/<\/script>/gi, "<\\/script>");
+                    if (jsonScriptInClone) {
+                        jsonScriptInClone.textContent = "\n    " + safeJson + "\n    ";
+                    }
+
+                    const fullHtml = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+                    const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "birthday-surprise.html";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+                    showToast("ለተቀባይ የተቆለፈ ሙሉ 5-ገጽ 3D ፋይል ወርዷል (birthday-surprise.html)! 🎁");
+                } catch (err) {
+                    showToast("ፋይሉን ማውረድ አልተቻለም።");
+                }
+            }
+
+            function bindEvents() {
+                document.addEventListener("click", (e) => {
+                    const target = e.target;
+                    if (!target || typeof target.closest !== "function") return;
+
+                    const dotBtn = target.closest(".page-dot-btn");
+                    if (dotBtn) {
+                        const targetPage = parseInt(dotBtn.getAttribute("data-goto-page") || "1", 10);
+                        playTapClick(420);
+                        goToPage(targetPage);
+                        return;
+                    }
+
+                    if (target.closest("#hud-prev-btn")) {
+                        playTapClick(380);
+                        goToPage(currentPage - 1);
+                        return;
+                    }
+
+                    if (target.closest("#hud-next-btn")) {
+                        playTapClick(460);
+                        goToPage(currentPage + 1);
+                        return;
+                    }
+
+                    if (target.closest("#open-surprise-btn") || target.closest("#gift-box-3d")) {
+                        unlockAndOpenSurprise();
+                        return;
+                    }
+
+                    if (target.closest("#p1-next-btn")) {
+                        playTapClick(450);
+                        goToPage(2);
+                        return;
+                    }
+
+                    if (target.closest("#secret-title-trigger")) {
+                        handleSecretTap();
+                        return;
+                    }
+
+                    if (target.closest("#top-confetti-btn") || target.closest("#card-confetti-btn")) {
+                        launchConfetti(95);
+                        return;
+                    }
+
+                    if (target.closest("#top-music-btn")) {
+                        if (isPlayingAudio) pauseSong();
+                        else playSong(appState.selectedSongId || "song-1");
+                        return;
+                    }
+
+                    const tileEl = target.closest(".puzzle-tile");
+                    if (tileEl) {
+                        const idx = parseInt(tileEl.getAttribute("data-slot-index") || "-1", 10);
+                        if (idx >= 0) handleTileClick(idx);
+                        return;
+                    }
+
+                    if (target.closest("#p2-prev-btn")) {
+                        playTapClick(380);
+                        goToPage(1);
+                        return;
+                    }
+
+                    if (target.closest("#shuffle-btn")) {
+                        playTapClick(400);
+                        initPuzzleBoard();
+                        return;
+                    }
+
+                    if (target.closest("#skip-puzzle-btn")) {
+                        goToPage3FromPuzzle(true);
+                        return;
+                    }
+
+                    const candleEl = target.closest(".candle-item");
+                    if (candleEl) {
+                        const idx = parseInt(candleEl.getAttribute("data-candle-index") || "-1", 10);
+                        if (idx >= 0) blowOutCandle(idx);
+                        return;
+                    }
+
+                    if (target.closest("#relight-btn")) {
+                        relightCandles();
+                        return;
+                    }
+
+                    if (target.closest("#p3-prev-btn")) {
+                        playTapClick(380);
+                        goToPage(2);
+                        return;
+                    }
+
+                    if (target.closest("#to-screen-4-btn")) {
+                        launchConfetti(75);
+                        goToPage(4);
+                        return;
+                    }
+
+                    const songBtn = target.closest(".song-item-btn");
+                    if (songBtn) {
+                        const songId = songBtn.getAttribute("data-song-id");
+                        if (songId) {
+                            if (isPlayingAudio && appState.selectedSongId === songId) {
+                                pauseSong();
+                            } else {
+                                playSong(songId);
+                                launchConfetti(45);
+                            }
+                        }
+                        return;
+                    }
+
+                    if (target.closest("#p4-prev-btn")) {
+                        playTapClick(380);
+                        goToPage(3);
+                        return;
+                    }
+
+                    if (target.closest("#to-screen-5-btn")) {
+                        launchConfetti(70);
+                        goToPage(5);
+                        return;
+                    }
+
+                    if (target.closest("#p5-prev-btn")) {
+                        playTapClick(380);
+                        goToPage(4);
+                        return;
+                    }
+
+                    if (target.closest("#back-to-start-btn")) {
+                        goToPage(1);
+                        return;
+                    }
+
+                    if (target.closest("#celebrate-again-btn")) {
+                        launchConfetti(120);
+                        return;
+                    }
+
+                    if (!isEditAllowed()) return;
+
+                    const ownerModal = document.getElementById("owner-modal");
+                    if (ownerModal && target === ownerModal) {
+                        closeOwnerModal();
+                        return;
+                    }
+
+                    if (target.closest("#owner-close-btn")) {
+                        closeOwnerModal();
+                        return;
+                    }
+
+                    if (target.closest("#save-owner-btn")) {
+                        saveOwnerChanges();
+                        return;
+                    }
+
+                    if (target.closest("#export-html-btn")) {
+                        exportLockedRecipientHtml();
+                        return;
+                    }
+
+                    if (target.closest("#clear-puzzle-photo-btn")) {
+                        appState.puzzleImage = "";
+                        const pInp = document.getElementById("input-puzzle-photo");
+                        if (pInp) pInp.value = "";
+                        const wrap = document.getElementById("puzzle-preview-wrap");
+                        if (wrap) wrap.classList.add("hidden-el");
+                        refreshPuzzleImage();
+                        initPuzzleBoard();
+                        showToast("ወደ ነባሩ 3D የኬክ ስዕል ተመልሷል።");
+                        return;
+                    }
+
+                    const delMemBtn = target.closest("[data-delete-memory-index]");
+                    if (delMemBtn) {
+                        const idx = parseInt(delMemBtn.getAttribute("data-delete-memory-index") || "-1", 10);
+                        if (idx >= 0 && Array.isArray(appState.memories)) {
+                            appState.memories.splice(idx, 1);
+                            renderDraftMemoriesList();
+                            renderCardAndMemories();
+                        }
+                        return;
+                    }
+
+                    if (target.closest("#add-memory-btn")) {
+                        const memFileInp = document.getElementById("input-memory-file");
+                        const memCapInp = document.getElementById("input-memory-caption");
+                        const file = memFileInp && memFileInp.files && memFileInp.files[0];
+                        const captionVal = memCapInp ? memCapInp.value.trim() : "";
+
+                        if (!file && !captionVal) {
+                            showToast("እባክዎ ፎቶ ይምረጡ ወይም ጽሑፍ ያስገቡ! 📷");
+                            return;
+                        }
+
+                        if (file) {
+                            compressImageFile(file, 760, false, (dataUrl) => {
+                                appState.memories.push({
+                                    image: dataUrl,
+                                    caption: captionVal,
+                                    isDefaultCard: false
+                                });
+                                if (memFileInp) memFileInp.value = "";
+                                if (memCapInp) memCapInp.value = "";
+                                renderDraftMemoriesList();
+                                renderCardAndMemories();
+                                showToast("በገጽ 5/5 ላይ ፎቶው ከጽሑፍ ጋር ተጨምሯል! ✨");
+                            });
+                        } else {
+                            appState.memories.push({
+                                image: "",
+                                caption: captionVal,
+                                isDefaultCard: false
+                            });
+                            if (memCapInp) memCapInp.value = "";
+                            renderDraftMemoriesList();
+                            renderCardAndMemories();
+                            showToast("በገጽ 5/5 ላይ የትዝታ መልዕክቱ ተጨምሯል! ✨");
+                        }
+                    }
+                });
+
+                if (!isEditAllowed()) return;
+
+                const mainTitleInp = document.getElementById("input-main-title");
+                if (mainTitleInp) {
+                    mainTitleInp.addEventListener("input", () => {
+                        appState.mainTitle = mainTitleInp.value.trim() || "መልካም ልደት!";
+                        renderCardAndMemories();
+                    });
+                }
+
+                const nameInp = document.getElementById("input-recipient-name");
+                if (nameInp) {
+                    nameInp.addEventListener("input", () => {
+                        appState.recipientName = nameInp.value.trim() || "ውድ ወዳጄ";
+                        renderCardAndMemories();
+                    });
+                }
+
+                const subInp = document.getElementById("input-sub-message");
+                if (subInp) {
+                    subInp.addEventListener("input", () => {
+                        appState.subMessage = subInp.value;
+                        renderCardAndMemories();
+                    });
+                }
+
+                const msgInp = document.getElementById("input-birthday-message");
+                if (msgInp) {
+                    msgInp.addEventListener("input", () => {
+                        appState.birthdayMessage = msgInp.value;
+                        renderCardAndMemories();
+                    });
+                }
+
+                const puzzlePhotoInput = document.getElementById("input-puzzle-photo");
+                if (puzzlePhotoInput) {
+                    puzzlePhotoInput.addEventListener("change", (ev) => {
+                        const file = ev.target.files && ev.target.files[0];
+                        if (!file) return;
+                        compressImageFile(file, 600, true, (dataUrl) => {
+                            appState.puzzleImage = dataUrl;
+                            const wrap = document.getElementById("puzzle-preview-wrap");
+                            const img = document.getElementById("puzzle-preview-img");
+                            if (img) img.src = dataUrl;
+                            if (wrap) wrap.classList.remove("hidden-el");
+                            refreshPuzzleImage();
+                            initPuzzleBoard();
+                            showToast("የፓዝል ፎቶ ተቀይሯል! 🧩");
+                        });
+                    });
+                }
+
+                [0, 1, 2].forEach((idx) => {
+                    const slotNum = idx + 1;
+                    const songId = `song-${slotNum}`;
+
+                    const titleInp = document.getElementById(`input-song-title-${slotNum}`);
+                    if (titleInp) {
+                        titleInp.addEventListener("input", () => {
+                            const song = getSong(songId);
+                            song.title = titleInp.value.trim() || DEFAULT_SONGS[idx].title;
+                            renderPlaylistUI();
+                            updateAudioLabels();
+                        });
+                    }
+
+                    const fileInp = document.getElementById(`input-song-file-${slotNum}`);
+                    if (fileInp) {
+                        fileInp.addEventListener("change", (ev) => {
+                            const file = ev.target.files && ev.target.files[0];
+                            if (!file) return;
+                            try {
+                                const reader = new FileReader();
+                                reader.onload = (readEv) => {
+                                    const song = getSong(songId);
+                                    song.audioData = readEv.target.result;
+                                    song.audioName = file.name;
+                                    syncOwnerAudioSlots();
+                                    pauseSong();
+                                    playSong(songId);
+                                    showToast(`${slotNum}ኛው ዘፈን ተካቷል! 🎵`);
+                                };
+                                reader.readAsDataURL(file);
+                            } catch (err) {
+                                showToast("የድምጽ ፋይሉን ማንበብ አልተቻለም።");
+                            }
+                        });
+                    }
+
+                    const previewBtn = document.getElementById(`preview-song-btn-${slotNum}`);
+                    if (previewBtn) {
+                        previewBtn.addEventListener("click", () => {
+                            applySongTitleInputs();
+                            renderPlaylistUI();
+                            if (isPlayingAudio && appState.selectedSongId === songId) {
+                                pauseSong();
+                            } else {
+                                playSong(songId);
+                            }
+                        });
+                    }
+
+                    const clearBtn = document.getElementById(`clear-song-file-${slotNum}`);
+                    if (clearBtn) {
+                        clearBtn.addEventListener("click", () => {
+                            const song = getSong(songId);
+                            song.audioData = "";
+                            song.audioName = "";
+                            if (fileInp) fileInp.value = "";
+                            if (appState.selectedSongId === songId) {
+                                const audioEl = document.getElementById("custom-audio-player");
+                                if (audioEl) {
+                                    audioEl.pause();
+                                    audioEl.removeAttribute("src");
+                                }
+                            }
+                            syncOwnerAudioSlots();
+                            if (isPlayingAudio && appState.selectedSongId === songId) {
+                                pauseSong();
+                                playSong(songId);
+                            }
+                            showToast(`${slotNum}ኛው ዘፈን ወደ ነባሪ ዜማ ተመልሷል።`);
+                        });
+                    }
+                });
+            }
+
+            window.addEventListener("DOMContentLoaded", () => {
+                loadDataFromScript();
+                init3DOrbs();
+                init3DTilt();
+                refreshPuzzleImage();
+                initPuzzleBoard();
+                renderCardAndMemories();
+                updateAudioLabels();
+                updatePageHUD();
+                bindEvents();
+
+                if (isEditAllowed()) {
+                    try {
+                        const params = new URLSearchParams(window.location.search);
+                        if (params.get("edit") === "true") {
+                            openOwnerModal();
+                        }
+                    } catch (e) {}
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
